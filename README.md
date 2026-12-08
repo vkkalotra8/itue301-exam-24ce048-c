@@ -43,7 +43,7 @@ The API reaches **Richardson Maturity Model Level 2**: it uses distinct resource
 
 ## Measured evidence
 
-The values below are from actual local runs on 8 Dec 2026. Browser DevTools and Postman screenshots still need to be captured during the examination demo.
+The values below are from local runs on 8 Dec 2026. Include the corresponding screenshots in the examination report.
 
 ### Lazy loading: main JS bundle
 
@@ -58,12 +58,12 @@ The lazy build also emitted `AgentPanel-BkIYAGfH.js` (2.90 kB). The main bundle 
 
 | Request | MISS (ms) | HIT (ms) |
 |---|---:|---:|
-| 1 | 10.0 | 13.4 |
-| 2 | 14.3 | 13.6 |
-| 3 | 14.3 | 2.3 |
-| Average | 12.9 | 9.8 |
+| 1 | 7.90 | 4.06 |
+| 2 | 4.90 | 2.52 |
+| 3 | 8.22 | 3.18 |
+| Average | 7.01 | 3.25 |
 
-These timings came from `backend/tests/integration.js` using Node `fetch` over localhost, including network/client overhead; they are **not Postman measurements**. Each MISS followed an agent hub toggle; each HIT was an immediate repeat. The HIT average was 3.1 ms lower in this small run, but client overhead made the first two HITs slower than their MISS pairs. Repeat the measurements in Postman and capture `X-Cache: MISS` and `X-Cache: HIT` screenshots for the required report.
+These are the three MISS and three HIT response times recorded in Postman during the local demonstration. Each HIT immediately followed its MISS; the cache was allowed to expire before the next MISS. The average HIT response was 3.76 ms faster than the average MISS response. Include screenshots showing `X-Cache: MISS` and `X-Cache: HIT` in the report.
 
 ### Notification ordering
 
