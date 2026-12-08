@@ -48,6 +48,7 @@ router.patch('/:id/cancel', async (req, res, next) => {
     if (parcel.status !== 'booked') return res.status(400).json({ success: false, message: 'Only booked parcels can be cancelled.' });
     parcel.status = 'cancelled';
     await parcel.save();
+    await parcel.populate('originHubId', 'name city');
     res.json({ success: true, parcel });
   } catch (error) { next(error); }
 });

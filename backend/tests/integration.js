@@ -10,7 +10,7 @@ const suffix = Date.now();
 const email = `swift-test-${suffix}@example.com`;
 const otherEmail = `swift-other-${suffix}@example.com`;
 const agentEmail = `swift-agent-${suffix}@example.com`;
-let customerId, otherId, agentId, parcelId;
+let customerId, otherId, agentId, parcelId, cancelledParcelId;
 
 async function request(path, method = 'GET', body, token) {
   const start = performance.now();
@@ -44,6 +44,11 @@ async function main() {
     assert.ok(performance.now() - bookingStart < 1900, 'booking waited for two-second notification');
     result = await request('/parcels/my', 'GET', undefined, customerToken);
     assert.equal(result.status, 200); assert.equal(result.data.parcels[0].originHubId.city, hub.city);
+    result = await request('/parcels', 'POST', { originHubId: hub.id, destinationCity: 'Pune', weightKg: 1, serviceType: 'standard' }, customerToken);
+    assert.equal(result.status, 201); cancelledParcelId = result.data.parcel._id;
+    result = await request(`/parcels/${cancelledParcelId}/cancel`, 'PATCH', {}, customerToken);
+    assert.equal(result.status, 200); assert.equal(result.data.parcel.status, 'cancelled');
+    assert.equal(result.data.parcel.originHubId.city, hub.city);
     assert.equal((await request(`/parcels/${parcelId}/cancel`, 'PATCH', {}, otherToken)).status, 403);
     assert.equal((await request(`/parcels/${parcelId}/status`, 'PATCH', { status: 'delivered' }, agentToken)).status, 400);
     for (const status of ['in-transit', 'out-for-delivery', 'delivered']) {
@@ -63,6 +68,7 @@ async function main() {
     console.log(JSON.stringify({ passed: true, cacheMs: { misses, hits, missAverage: avg(misses), hitAverage: avg(hits) }, bookingMs: +(performance.now() - bookingStart).toFixed(1) }, null, 2));
   } finally {
     if (parcelId) await Parcel.deleteOne({ _id: parcelId });
+    if (cancelledParcelId) await Parcel.deleteOne({ _id: cancelledParcelId });
     await Customer.deleteMany({ _id: { $in: [customerId, otherId, agentId].filter(Boolean) } });
     await mongoose.disconnect();
   }
